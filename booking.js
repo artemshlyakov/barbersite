@@ -53,6 +53,9 @@ const select = form.elements.service;
 const result = $('[data-result]');
 const retry = $('.bk-retry');
 const priceStatus = document.getElementById('price-status');
+const priceRetry = button(tr('Повторить загрузку прайса','Reload prices'), 'price-refresh', catalogue);
+priceRetry.hidden = true;
+priceStatus.after(priceRetry);
 const pickService = tr('Выберите услугу','Select a service');
 const noServices = tr('Сейчас нет услуг для онлайн-записи. Свяжитесь с Хабибом напрямую.','No services are currently available to book online. Please contact Habib.');
 const loadError = tr('Не удалось загрузить расписание. Обновите данные или свяжитесь с Хабибом.','Could not load booking details. Refresh or contact Habib directly.');
@@ -158,6 +161,7 @@ async function catalogue() {
     if (version!==catalogueVersion) return;
     services = data.filter(item=>item.active!==false);
     renderPrices();
+    priceRetry.hidden = true;
     const selected = select.value;
     select.replaceChildren(new Option(pickService,''),...services.map(s => new Option(title(s)+' · '+serviceDetails(s), s.id)));
     if (services.some(s=>String(s.id)===selected)) select.value = selected;
@@ -171,6 +175,7 @@ async function catalogue() {
     priceObserver?.disconnect();
     catalogueSignature = null;
     priceContainer.replaceChildren();
+    priceRetry.hidden = false;
     priceStatus.hidden = false;
     priceStatus.textContent = tr('Актуальный прайс временно недоступен. Уточните цену у Хабиба.','Live prices are temporarily unavailable. Please contact Habib for prices.');
     result.textContent = loadError;
@@ -284,3 +289,5 @@ form.onsubmit = async e => {
 setRange();
 catalogue();
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !dialog.open) catalogue(); });
+
+window.addEventListener('online', () => { if (!busy) catalogue(); });
