@@ -191,25 +191,19 @@ a,button{touch-action:manipulation}h1,h2,h3{text-wrap:balance}.price-row strong{
 }
 @media(prefers-reduced-motion:reduce){.gallery-clipper,.gallery-arrow{transition:none}}
 
-/* The approved introduction keeps its existing colour and texture. */
-.about-section {
-  background-image: linear-gradient(rgba(33, 27, 22, .90), rgba(33, 27, 22, .90)), url('./assets/paper-texture.webp');
-  background-size: 820px 820px;
-  background-repeat: repeat;
-  background-blend-mode: normal;
-}
-/* Pre-tinted brown paper keeps the relief visible without a grey image showing through. */
-.gallery-section { --texture-shade: rgba(23, 21, 17, .12); }
-.location-section { --texture-shade: rgba(33, 27, 22, .04); }
-.contact-section { --texture-shade: rgba(20, 18, 15, .20); }
-.site-footer { --texture-shade: rgba(16, 15, 12, .28); }
+/* Paint the colour into every texture layer: consistent across Safari compositors. */
+.about-section, .location-section { --texture-tint: rgba(33, 27, 22, .90); }
+.gallery-section { --texture-tint: rgba(23, 21, 17, .92); }
+.contact-section { --texture-tint: rgba(20, 18, 15, .93); }
+.site-footer { --texture-tint: rgba(16, 15, 12, .94); }
+.about-section,
 .gallery-section,
 .location-section,
 .contact-section,
 .site-footer {
-  background-image: linear-gradient(var(--texture-shade), var(--texture-shade)), url('./assets/paper-brown.webp');
-  background-size: cover;
-  background-repeat: no-repeat;
+  background-image: linear-gradient(var(--texture-tint), var(--texture-tint)), url('./assets/paper-texture.webp');
+  background-size: 820px 820px;
+  background-repeat: repeat;
   background-blend-mode: normal;
 }
 
