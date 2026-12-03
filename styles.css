@@ -190,3 +190,16 @@ a,button{touch-action:manipulation}h1,h2,h3{text-wrap:balance}.price-row strong{
   .gallery-grid.is-photo-dragging a { cursor: grabbing; }
 }
 @media(prefers-reduced-motion:reduce){.gallery-clipper,.gallery-arrow{transition:none}}
+
+/* A scanned paper relief over the existing section colours. */
+.about-section,
+.price-section,
+.gallery-section,
+.location-section,
+.contact-section,
+.site-footer {
+  background-image: url('./assets/paper-texture.webp');
+  background-size: 820px 820px;
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
+}
