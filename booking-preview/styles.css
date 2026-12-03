@@ -191,17 +191,20 @@ a,button{touch-action:manipulation}h1,h2,h3{text-wrap:balance}.price-row strong{
 }
 @media(prefers-reduced-motion:reduce){.gallery-clipper,.gallery-arrow{transition:none}}
 
-/* A scanned paper relief over the existing section colours. */
+/* Paint the colour into every texture layer: consistent across Safari compositors. */
+.about-section, .location-section { --texture-tint: rgba(33, 27, 22, .90); }
+.gallery-section { --texture-tint: rgba(23, 21, 17, .92); }
+.contact-section { --texture-tint: rgba(20, 18, 15, .93); }
+.site-footer { --texture-tint: rgba(16, 15, 12, .94); }
 .about-section,
-.price-section,
 .gallery-section,
 .location-section,
 .contact-section,
 .site-footer {
-  background-image: url('./assets/paper-texture.webp');
+  background-image: linear-gradient(var(--texture-tint), var(--texture-tint)), url('./assets/paper-texture.webp');
   background-size: 820px 820px;
   background-repeat: repeat;
-  background-blend-mode: soft-light;
+  background-blend-mode: normal;
 }
 
 /* Warm light paper uses its own tint rather than multiplying a grey scan. */
