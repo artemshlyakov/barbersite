@@ -190,3 +190,35 @@ a,button{touch-action:manipulation}h1,h2,h3{text-wrap:balance}.price-row strong{
   .gallery-grid.is-photo-dragging a { cursor: grabbing; }
 }
 @media(prefers-reduced-motion:reduce){.gallery-clipper,.gallery-arrow{transition:none}}
+
+/* A scanned paper relief over the existing section colours. */
+.about-section,
+.price-section,
+.gallery-section,
+.location-section,
+.contact-section,
+.site-footer {
+  background-image: url('./assets/paper-texture.webp');
+  background-size: 820px 820px;
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
+}
+
+/* Warm light paper uses its own tint rather than multiplying a grey scan. */
+.price-section {
+  background-color: var(--paper);
+  background-image: linear-gradient(rgba(233, 223, 206, .35), rgba(233, 223, 206, .35)), url('./assets/paper-beige.webp');
+  background-blend-mode: normal;
+}
+@media (min-width: 851px) {
+  .nav a, .header-book, .lang-switch { font-size: 15px; }
+  .brand { font-size: 30px; }
+  .brand span { font-size: 14px; }
+}
+.location-meta { gap: 20px; align-items: baseline; }
+.location-meta strong { text-align: right; }
+/* Explicit hero layers keep the photograph above the section's own background. */
+.hero-photo { z-index: 0; }
+.hero-shade { z-index: 1; pointer-events: none; }
+.hero-content { position: relative; z-index: 2; }
+.hero-footer { z-index: 2; }

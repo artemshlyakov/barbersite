@@ -44,3 +44,13 @@ html:has(.book-dialog[open]) {overflow:hidden}
 /* Allow scrolling along either axis without page zoom gestures. */
 html, body, dialog { touch-action: pan-x pan-y; }
 @media (pointer: coarse) { .book-dialog input, .book-dialog select { font-size: max(16px, 1rem); } }
+
+.bk-times .bk-choice:disabled {
+  opacity: 1;
+  color: #84796b;
+  background: #e6ddce;
+  border-color: transparent;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  cursor: not-allowed;
+}

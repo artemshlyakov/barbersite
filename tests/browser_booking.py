@@ -14,7 +14,7 @@ from rpc_fixture import ANON_KEY, RPC_ORIGIN, configure
 def run(page, base, language):
     key = ANON_KEY if language else ""
     submissions = []
-    flags = {"error": True}
+    flags = {"error": True, "slots": "available"}
     service = dict(id=1, name_ru="Стрижка", name_en="Haircut", active=True,
                    price=1000, minutes=30, description_ru="", description_en="")
     def respond(route):
@@ -28,7 +28,9 @@ def run(page, base, language):
             return route.fulfill(json=[service])
         if path.endswith("/habib_slots"):
             day = request.post_data_json["day"]
-            return route.fulfill(json=[{"starts_at": day + "T13:00:00+03:00"}])
+            if flags["slots"] == "error":
+                return route.fulfill(status=503, json={"message": "database_unavailable"})
+            return route.fulfill(json=[] if flags["slots"] == "closed" else [{"starts_at": day + "T13:00:00+03:00"}])
         if path.endswith("/habib_reserve"):
             submissions.append(request.post_data_json)
             if flags["error"]:
@@ -44,7 +46,25 @@ def run(page, base, language):
     dialog = page.get_by_role("dialog")
     expect(dialog.locator(".bk-times button")).to_have_count(0)
     dialog.locator('[name="service"]').select_option("1")
-    dialog.locator(".bk-times button").first.click()
+    expect(dialog.locator(".bk-times button")).to_have_count(35)
+    expect(dialog.locator(".bk-times button:disabled")).to_have_count(34)
+    expect(dialog.locator(".bk-times button").first).to_have_text("10:00")
+    expect(dialog.locator(".bk-times button").last).to_have_text("18:30")
+    flags["slots"] = "closed"
+    dialog.locator('[name="service"]').select_option("")
+    expect(dialog.locator(".bk-times button")).to_have_count(0)
+    dialog.locator('[name="service"]').select_option("1")
+    expect(dialog.locator(".bk-times button:disabled")).to_have_count(35)
+    expect(dialog.locator(".bk-times button:enabled")).to_have_count(0)
+    flags["slots"] = "error"
+    dialog.locator('[name="service"]').select_option("")
+    dialog.locator('[name="service"]').select_option("1")
+    expect(dialog.locator(".bk-times button")).to_have_count(0)
+    expect(dialog.locator("[data-slots]")).to_contain_text("Could not" if language else "Не удалось")
+    flags["slots"] = "available"
+    dialog.locator('[name="service"]').select_option("")
+    dialog.locator('[name="service"]').select_option("1")
+    dialog.locator(".bk-times button:enabled").first.click()
     dialog.locator('[name="name"]').fill("QA")
     dialog.locator('[name="phone"]').fill("123")
     submit = dialog.locator('button[type="submit"]')
@@ -71,6 +91,7 @@ def main():
         browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
         for language, width in [("", 390), ("en/", 1440)]:
             page = browser.new_page(viewport={"width":width, "height":820}, reduced_motion="reduce")
+            page.clock.install(time="2026-12-03T06:00:00Z")
             run(page, base, language)
             page.close()
         browser.close()
