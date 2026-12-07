@@ -40,7 +40,20 @@ a,button{touch-action:manipulation}h1,h2,h3{text-wrap:balance}.price-row strong{
 .bulb-strand span:nth-of-type(6){left:90%;top:52px}
 
 @media(max-width:650px){
-  .hero-photo{top:65px;left:50%;right:auto;bottom:auto;width:115%;height:auto;max-width:none;object-fit:contain;transform:translateX(-50%)}
+  /* Keep the wider original shot; fade its edge instead of magnifying it to viewport height. */
+  .hero-photo {
+    top: 0;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: 115%;
+    height: auto;
+    max-width: none;
+    object-fit: contain;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+  }
   .about-grid{grid-template-areas:'copy' 'photo'}
   .about-photo-wrap{width:min(70vw,280px);margin:8px auto 14px}
   .about-photo-wrap img{aspect-ratio:4/5;object-position:50% 35%}
@@ -190,3 +203,38 @@ a,button{touch-action:manipulation}h1,h2,h3{text-wrap:balance}.price-row strong{
   .gallery-grid.is-photo-dragging a { cursor: grabbing; }
 }
 @media(prefers-reduced-motion:reduce){.gallery-clipper,.gallery-arrow{transition:none}}
+
+/* Paint the colour into every texture layer: consistent across Safari compositors. */
+.about-section, .location-section { --texture-tint: rgba(33, 27, 22, .90); }
+.gallery-section { --texture-tint: rgba(23, 21, 17, .92); }
+.contact-section { --texture-tint: rgba(20, 18, 15, .93); }
+.site-footer { --texture-tint: rgba(16, 15, 12, .94); }
+.about-section,
+.gallery-section,
+.location-section,
+.contact-section,
+.site-footer {
+  background-image: linear-gradient(var(--texture-tint), var(--texture-tint)), url('./assets/paper-texture.webp');
+  background-size: 820px 820px;
+  background-repeat: repeat;
+  background-blend-mode: normal;
+}
+
+/* Warm light paper uses its own tint rather than multiplying a grey scan. */
+.price-section {
+  background-color: var(--paper);
+  background-image: linear-gradient(rgba(233, 223, 206, .35), rgba(233, 223, 206, .35)), url('./assets/paper-beige.webp');
+  background-blend-mode: normal;
+}
+@media (min-width: 851px) {
+  .nav a, .header-book, .lang-switch { font-size: 15px; }
+  .brand { font-size: 30px; }
+  .brand span { font-size: 14px; }
+}
+.location-meta { gap: 20px; align-items: baseline; }
+.location-meta strong { text-align: right; }
+/* Explicit hero layers keep the photograph above the section's own background. */
+.hero-photo { z-index: 0; }
+.hero-shade { z-index: 1; pointer-events: none; }
+.hero-content { position: relative; z-index: 2; }
+.hero-footer { z-index: 2; }

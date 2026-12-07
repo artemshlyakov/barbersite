@@ -35,7 +35,7 @@ dialog.innerHTML = `
       <div class="bk-month"><button type="button" class="bk-icon" data-prev aria-label="${tr('Предыдущий месяц','Previous month')}">‹</button>
       <strong aria-live="polite"></strong><button type="button" class="bk-icon" data-next aria-label="${tr('Следующий месяц','Next month')}">›</button></div>
       <div class="bk-week" aria-hidden="true"></div><div class="bk-dates" role="group" aria-label="${tr('Дата визита','Appointment date')}"></div>
-      <p class="bk-time-caption">${tr('Свободное время · Москва','Available times · Moscow')}</p>
+      <p class="bk-time-caption">${tr('Время записи · Москва','Appointment times · Moscow')}</p>
       <div class="bk-times" role="group" aria-label="${tr('Время визита','Appointment time')}"></div><p class="bk-msg" data-slots role="status"></p>
     </div>
     <div class="bk-details"><h3>${tr('Ваш визит','Your visit')}</h3><p class="bk-summary" aria-live="polite"></p>
@@ -53,6 +53,9 @@ const select = form.elements.service;
 const result = $('[data-result]');
 const retry = $('.bk-retry');
 const priceStatus = document.getElementById('price-status');
+const priceRetry = button(tr('Повторить загрузку прайса','Reload prices'), 'price-refresh', catalogue);
+priceRetry.hidden = true;
+priceStatus.after(priceRetry);
 const pickService = tr('Выберите услугу','Select a service');
 const noServices = tr('Сейчас нет услуг для онлайн-записи. Свяжитесь с Хабибом напрямую.','No services are currently available to book online. Please contact Habib.');
 const loadError = tr('Не удалось загрузить расписание. Обновите данные или свяжитесь с Хабибом.','Could not load booking details. Refresh or contact Habib directly.');
@@ -158,6 +161,7 @@ async function catalogue() {
     if (version!==catalogueVersion) return;
     services = data.filter(item=>item.active!==false);
     renderPrices();
+    priceRetry.hidden = true;
     const selected = select.value;
     select.replaceChildren(new Option(pickService,''),...services.map(s => new Option(title(s)+' · '+serviceDetails(s), s.id)));
     if (services.some(s=>String(s.id)===selected)) select.value = selected;
@@ -171,6 +175,7 @@ async function catalogue() {
     priceObserver?.disconnect();
     catalogueSignature = null;
     priceContainer.replaceChildren();
+    priceRetry.hidden = false;
     priceStatus.hidden = false;
     priceStatus.textContent = tr('Актуальный прайс временно недоступен. Уточните цену у Хабиба.','Live prices are temporarily unavailable. Please contact Habib for prices.');
     result.textContent = loadError;
@@ -188,16 +193,28 @@ async function refreshSlots() {
   try {
     const data = await api('/slots?'+new URLSearchParams({service:select.value,day}));
     if (version!==slotVersion) return;
-    status.textContent = data.length ? '' : tr('На эту дату свободного времени нет. Выберите другой день.','No times available. Please choose another day.');
-    for (const slot of data) {
-      const b = button(clock.format(new Date(slot.starts_at)), 'bk-choice', ()=>{
-        start = slot.starts_at;
+    const available = new Map(data.map(slot => [Date.parse(slot.starts_at), slot.starts_at]));
+    const now = Date.now();
+    let freeCount = 0;
+    for (let minutes = 10 * 60; minutes <= 18 * 60 + 30; minutes += 15) {
+      const time = String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+      const instant = Date.parse(day + 'T' + time + ':00+03:00');
+      const slot = instant > now ? available.get(instant) : undefined;
+      const b = button(time, 'bk-choice', ()=>{
+        if (!slot) return;
+        start = slot;
         for (const other of times.children) other.setAttribute('aria-pressed',String(other===b));
         summary();
       });
+      b.disabled = !slot;
       b.setAttribute('aria-pressed','false');
+      b.setAttribute('aria-label', time + ' · ' + (slot ? tr('доступно', 'available') : tr('недоступно', 'unavailable')));
+      if (slot) freeCount++;
       times.append(b);
     }
+    status.textContent = freeCount
+      ? tr('Перечёркнутое время недоступно для выбранной услуги.', 'Crossed-out times are unavailable for this service.')
+      : tr('На эту дату свободного времени нет. Выберите другой день.', 'No times available. Please choose another day.');
   } catch {
     if (version!==slotVersion) return;
     status.textContent = loadError;
@@ -272,3 +289,5 @@ form.onsubmit = async e => {
 setRange();
 catalogue();
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !dialog.open) catalogue(); });
+
+window.addEventListener('online', () => { if (!busy) catalogue(); });
