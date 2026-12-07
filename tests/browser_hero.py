@@ -1,4 +1,4 @@
-"""Guard against a mobile hero photograph ending above the headline.
+"""Guard against excessive mobile photo cropping and hard image edges.
 
 Uses a fixture API and performs no live writes.
 Run HABIB_PREVIEW_URL=http://localhost:4431 python tests/browser_hero.py.
@@ -24,15 +24,29 @@ def check_hero(page):
         copy:box(hero.querySelector('.hero-copy')),
         footer:box(hero.querySelector('.hero-footer')),
         fit:getComputedStyle(hero.querySelector('.hero-photo')).objectFit,
+        mobile:matchMedia('(max-width:650px)').matches,
+        mask:getComputedStyle(hero.querySelector('.hero-photo')).maskImage,
+        ratio:hero.querySelector('.hero-photo').naturalWidth/hero.querySelector('.hero-photo').naturalHeight,
         width:document.documentElement.scrollWidth, viewport:innerWidth
       };
     }""")
     hero = boxes["hero"]
-    for name in ("photo", "shade"):
-        layer = boxes[name]
-        assert layer["left"] <= hero["left"] + 1 and layer["right"] >= hero["right"] - 1, boxes
-        assert layer["top"] <= hero["top"] + 1 and layer["bottom"] >= hero["bottom"] - 1, boxes
-    assert boxes["fit"] == "cover", boxes
+    if boxes["mobile"]:
+        photo = boxes["photo"]
+        width = photo["right"] - photo["left"]
+        height = photo["bottom"] - photo["top"]
+        # The square source remains a wide natural shot, rather than a portrait crop.
+        assert hero["right"] - hero["left"] <= width <= (hero["right"] - hero["left"]) * 1.2, boxes
+        assert abs(width / height - boxes["ratio"]) < .01, boxes
+        assert boxes["fit"] == "contain" and "linear-gradient" in boxes["mask"], boxes
+    else:
+        photo = boxes["photo"]
+        assert photo["left"] <= hero["left"] + 1 and photo["right"] >= hero["right"] - 1, boxes
+        assert photo["top"] <= hero["top"] + 1 and photo["bottom"] >= hero["bottom"] - 1, boxes
+        assert boxes["fit"] == "cover", boxes
+    shade = boxes["shade"]
+    assert shade["left"] <= hero["left"] + 1 and shade["right"] >= hero["right"] - 1, boxes
+    assert shade["top"] <= hero["top"] + 1 and shade["bottom"] >= hero["bottom"] - 1, boxes
     assert boxes["copy"]["bottom"] <= boxes["footer"]["top"] + 1, boxes
     assert boxes["width"] <= boxes["viewport"] + 1, boxes
 
@@ -65,7 +79,7 @@ def main():
                     assert page.locator("dialog[open]").evaluate("e => e.scrollWidth <= e.clientWidth+1")
                     page.keyboard.press("Escape")
                     expect(trigger).to_be_focused()
-                print(f"{width}×{height}: RU/EN full hero cover, content, menu and booking OK")
+                print(f"{width}×{height}: RU/EN natural mobile photo / desktop cover, content, menu and booking OK")
         assert not errors, errors
         browser.close()
 

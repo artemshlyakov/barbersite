@@ -40,6 +40,20 @@ a,button{touch-action:manipulation}h1,h2,h3{text-wrap:balance}.price-row strong{
 .bulb-strand span:nth-of-type(6){left:90%;top:52px}
 
 @media(max-width:650px){
+  /* Keep the wider original shot; fade its edge instead of magnifying it to viewport height. */
+  .hero-photo {
+    top: 65px;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: 115%;
+    height: auto;
+    max-width: none;
+    object-fit: contain;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+  }
   .about-grid{grid-template-areas:'copy' 'photo'}
   .about-photo-wrap{width:min(70vw,280px);margin:8px auto 14px}
   .about-photo-wrap img{aspect-ratio:4/5;object-position:50% 35%}
