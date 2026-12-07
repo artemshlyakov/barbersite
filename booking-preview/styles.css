@@ -39,21 +39,29 @@ a,button{touch-action:manipulation}h1,h2,h3{text-wrap:balance}.price-row strong{
 .bulb-strand span:nth-of-type(5){left:74%;top:58px}
 .bulb-strand span:nth-of-type(6){left:90%;top:52px}
 
-@media(max-width:650px){
-  /* Keep the wider original shot; fade its edge instead of magnifying it to viewport height. */
+@media(max-width:850px){
+  .header-book { display: none; }
+  /* Let the square photograph keep its complete frame on a portrait screen. */
+  .hero { display: flex; flex-direction: column; height: auto; min-height: 100svh; max-height: none; }
   .hero-photo {
-    top: 65px;
-    left: 50%;
-    right: auto;
-    bottom: auto;
-    width: 115%;
+    position: relative;
+    inset: auto;
+    width: 100%;
     height: auto;
-    max-width: none;
+    max-width: 100%;
+    flex: none;
     object-fit: contain;
-    transform: translateX(-50%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+    transform: none;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
+  .hero-shade { display: none; }
+  .hero-copy { width: 100%; padding: 0; }
+  .hero-content { height: auto; flex: 1; padding-block: 26px; align-items: flex-start; }
+  .hero-footer { position: relative; left: auto; bottom: auto; transform: none; flex: none; margin-inline: auto; }
+}
+
+@media(max-width:650px){
   .about-grid{grid-template-areas:'copy' 'photo'}
   .about-photo-wrap{width:min(70vw,280px);margin:8px auto 14px}
   .about-photo-wrap img{aspect-ratio:4/5;object-position:50% 35%}
@@ -234,7 +242,13 @@ a,button{touch-action:manipulation}h1,h2,h3{text-wrap:balance}.price-row strong{
 .location-meta { gap: 20px; align-items: baseline; }
 .location-meta strong { text-align: right; }
 /* Explicit hero layers keep the photograph above the section's own background. */
-.hero-photo { z-index: 0; }
+.hero-photo { z-index: 0; object-fit: contain; object-position: left center; }
 .hero-shade { z-index: 1; pointer-events: none; }
 .hero-content { position: relative; z-index: 2; }
 .hero-footer { z-index: 2; }
+@media (min-width: 851px) {
+  .hero { height: clamp(650px, 50vw, 960px); }
+  .hero-photo { inset: auto; top: 50%; left: 25%; width: min(50%, 960px); height: auto; max-width: none; transform: translate(-50%, -50%); }
+  .hero-copy { width: min(50%, 660px); }
+  .hero-actions { gap: clamp(16px, 2vw, 32px); }
+}
