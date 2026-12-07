@@ -44,34 +44,20 @@ function responseError(response, data, path) {
   return failure(response.status, 'database_unavailable');
 }
 
-async function request(path, body, accessToken, timeout = REQUEST_TIMEOUT) {
+async function request(path, body, accessToken) {
   const headers = { 'Content-Type': 'application/json' };
   if (supabaseAnonKey) headers.apikey = supabaseAnonKey;
   if (accessToken) headers.Authorization = 'Bearer ' + accessToken;
   else if (supabaseAnonKey && !supabaseAnonKey.startsWith('sb_publishable_')) headers.Authorization = 'Bearer ' + supabaseAnonKey;
   const response = await fetch(gateway() + path, {
     method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
-    headers, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout),
+    headers, body: JSON.stringify(body), signal: AbortSignal.timeout(REQUEST_TIMEOUT),
   });
   if (response.status === 204 && response.ok) return null;
   const data = await response.json().catch(() => null);
   if (!response.ok) throw responseError(response, data, path);
   if (data === null && !path.startsWith('/auth/v1/logout')) throw failure(502, 'database_unavailable');
   return data;
-}
-
-// Retry only public reads. A timed-out booking may already have committed.
-async function publicRead(path, body) {
-  try {
-    return await request(path, body, undefined, 12000);
-  } catch (error) {
-    const transient = error instanceof TypeError ||
-      ['AbortError', 'TimeoutError'].includes(error.name) ||
-      [502, 503, 504].includes(error.status);
-    if (!transient || error.code === 'not_configured') throw error;
-    await new Promise(resolve => setTimeout(resolve, 750));
-    return request(path, body, undefined, 12000);
-  }
 }
 
 function saveSession(data, version) {
@@ -111,8 +97,8 @@ export async function api(path, body) {
   const payload = body ?? Object.fromEntries(new URLSearchParams(query));
   const rpc = name => '/rest/v1/rpc/habib_' + name;
   switch (route) {
-    case '/services': return publicRead(rpc('services'), {});
-    case '/slots': return publicRead(rpc('slots'), { ...payload, service: Number(payload.service) });
+    case '/services': return request(rpc('services'), {});
+    case '/slots': return request(rpc('slots'), { ...payload, service: Number(payload.service) });
     case '/reserve': return request(rpc('reserve'), payload);
     case '/login': {
       const version = ++authVersion;

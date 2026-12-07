@@ -39,29 +39,8 @@ a,button{touch-action:manipulation}h1,h2,h3{text-wrap:balance}.price-row strong{
 .bulb-strand span:nth-of-type(5){left:74%;top:58px}
 .bulb-strand span:nth-of-type(6){left:90%;top:52px}
 
-@media(max-width:850px){
-  .header-book { display: none; }
-  /* Let the square photograph keep its complete frame on a portrait screen. */
-  .hero { display: flex; flex-direction: column; height: auto; min-height: 100svh; max-height: none; }
-  .hero-photo {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: auto;
-    max-width: 100%;
-    flex: none;
-    object-fit: contain;
-    transform: none;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .hero-shade { display: none; }
-  .hero-copy { width: 100%; padding: 0; }
-  .hero-content { height: auto; flex: 1; padding-block: 26px; align-items: flex-start; }
-  .hero-footer { position: relative; left: auto; bottom: auto; transform: none; flex: none; margin-inline: auto; }
-}
-
 @media(max-width:650px){
+  .hero-photo{top:65px;left:50%;right:auto;bottom:auto;width:115%;height:auto;max-width:none;object-fit:contain;transform:translateX(-50%)}
   .about-grid{grid-template-areas:'copy' 'photo'}
   .about-photo-wrap{width:min(70vw,280px);margin:8px auto 14px}
   .about-photo-wrap img{aspect-ratio:4/5;object-position:50% 35%}
@@ -211,44 +190,3 @@ a,button{touch-action:manipulation}h1,h2,h3{text-wrap:balance}.price-row strong{
   .gallery-grid.is-photo-dragging a { cursor: grabbing; }
 }
 @media(prefers-reduced-motion:reduce){.gallery-clipper,.gallery-arrow{transition:none}}
-
-/* Paint the colour into every texture layer: consistent across Safari compositors. */
-.about-section, .location-section { --texture-tint: rgba(33, 27, 22, .90); }
-.gallery-section { --texture-tint: rgba(23, 21, 17, .92); }
-.contact-section { --texture-tint: rgba(20, 18, 15, .93); }
-.site-footer { --texture-tint: rgba(16, 15, 12, .94); }
-.about-section,
-.gallery-section,
-.location-section,
-.contact-section,
-.site-footer {
-  background-image: linear-gradient(var(--texture-tint), var(--texture-tint)), url('./assets/paper-texture.webp');
-  background-size: 820px 820px;
-  background-repeat: repeat;
-  background-blend-mode: normal;
-}
-
-/* Warm light paper uses its own tint rather than multiplying a grey scan. */
-.price-section {
-  background-color: var(--paper);
-  background-image: linear-gradient(rgba(233, 223, 206, .35), rgba(233, 223, 206, .35)), url('./assets/paper-beige.webp');
-  background-blend-mode: normal;
-}
-@media (min-width: 851px) {
-  .nav a, .header-book, .lang-switch { font-size: 15px; }
-  .brand { font-size: 30px; }
-  .brand span { font-size: 14px; }
-}
-.location-meta { gap: 20px; align-items: baseline; }
-.location-meta strong { text-align: right; }
-/* Explicit hero layers keep the photograph above the section's own background. */
-.hero-photo { z-index: 0; object-fit: contain; object-position: left center; }
-.hero-shade { z-index: 1; pointer-events: none; }
-.hero-content { position: relative; z-index: 2; }
-.hero-footer { z-index: 2; }
-@media (min-width: 851px) {
-  .hero { height: clamp(650px, 50vw, 960px); }
-  .hero-photo { inset: auto; top: 50%; left: 25%; width: min(50%, 960px); height: auto; max-width: none; transform: translate(-50%, -50%); }
-  .hero-copy { width: min(50%, 660px); }
-  .hero-actions { gap: clamp(16px, 2vw, 32px); }
-}

@@ -44,17 +44,3 @@ html:has(.book-dialog[open]) {overflow:hidden}
 /* Allow scrolling along either axis without page zoom gestures. */
 html, body, dialog { touch-action: pan-x pan-y; }
 @media (pointer: coarse) { .book-dialog input, .book-dialog select { font-size: max(16px, 1rem); } }
-
-.bk-times .bk-choice:disabled {
-  opacity: 1;
-  color: #84796b;
-  background: #e6ddce;
-  border-color: transparent;
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-  cursor: not-allowed;
-}
-
-.price-refresh { display: block; padding: 10px 0; margin-bottom: 12px; border: 0; background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.price-refresh[hidden] { display: none; }
-.price-refresh[hidden] + [data-booking] { margin-top: 22px; }
